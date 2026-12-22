@@ -27,12 +27,13 @@ import kotlinx.coroutines.*
 class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        setContent { MaterialTheme(darkColorScheme()) { Surface(Modifier.fillMaxSize()) { App() } } }
+        setContent { MaterialTheme(darkColorScheme()) { Surface(Modifier.fillMaxSize()) { Root() } } }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App() {
+fun App(initial: Uri?) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = remember { ExoPlayer.Builder(c).build() }
@@ -58,6 +59,8 @@ fun App() {
         onDispose { player.release() }
     }
     LaunchedEffect(Unit) { while (true) { now = player.currentPosition; delay(100) } }
+
+    LaunchedEffect(initial) { initial?.let { uri = it; player.setMediaItem(MediaItem.fromUri(it)); player.prepare() } }
 
     val pick = rememberLauncherForActivityResult(OpenDocument()) {
         if (it != null) {
